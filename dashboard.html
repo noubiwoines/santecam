@@ -120,7 +120,16 @@
     .empty-state a { color: var(--green); text-decoration: none; font-weight: 500; }
 
     /* LOADER */
-    .loader { display: flex; align-items: center; justify-content: center; padding: 2rem; gap: 8px; color: var(--muted); font-size: 14px; }
+    /* PATIENTS TABLE */
+  .patients-wrap { overflow-x: auto; }
+  .patients-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
+  .patients-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 10px 12px; border-bottom: 2px solid var(--border); font-weight: 500; background: var(--green3); }
+  .patients-table td { padding: 10px 12px; border-bottom: 1px solid var(--green3); vertical-align: middle; }
+  .patients-table tr:hover td { background: #f9fffe; }
+  .search-input { padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; outline: none; width: 260px; font-family: "DM Sans", sans-serif; }
+  .search-input:focus { border-color: var(--green); }
+
+  .loader { display: flex; align-items: center; justify-content: center; padding: 2rem; gap: 8px; color: var(--muted); font-size: 14px; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin 0.7s linear infinite; }
   </style>
@@ -424,6 +433,88 @@ function renderDashboard(d) {
     <thead><tr><th>#</th><th>Maladie</th><th>Cas</th><th>%</th></tr></thead>
     <tbody>${rows}</tbody>`;
 }
+
+// ── TABLEAU DES PATIENTS
+let allPatients = [];
+
+async function loadPatients() {
+  try {
+    const res  = await fetch('/api/cas');
+    const data = await res.json();
+    allPatients = data.data || [];
+    renderPatients(allPatients);
+  } catch(e) { console.error(e); }
+}
+
+function renderPatients(patients) {
+  const tbody = document.getElementById('tbodyPatients');
+  const count = document.getElementById('patientsCount');
+  if (!tbody) return;
+  count.textContent = patients.length + ' patient(s)';
+  if (patients.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:2rem;">Aucun patient trouvé</td></tr>';
+    return;
+  }
+  tbody.innerHTML = patients.map(p => {
+    const gc = p.gravite <= 3 ? '#27ae60' : p.gravite <= 6 ? '#f39c12' : '#c0392b';
+    const hospit = p.hospitalisation === 'Oui'
+      ? '<span style="background:#fdecea;color:#c0392b;padding:2px 8px;border-radius:20px;font-size:11px;">Hospitalisé</span>'
+      : '<span style="background:var(--green3);color:var(--green);padding:2px 8px;border-radius:20px;font-size:11px;">Ambulatoire</span>';
+    return `<tr>
+      <td style="color:var(--muted);font-size:12px;">#${p.id}</td>
+      <td><strong>${p.prenom} ${p.nom}</strong></td>
+      <td>${p.age} ans</td>
+      <td>${p.sexe}</td>
+      <td>${p.region}</td>
+      <td><span style="background:var(--green3);color:var(--green);padding:2px 8px;border-radius:20px;font-size:12px;">${p.maladie}</span></td>
+      <td><strong style="color:${gc}">${p.gravite}/10</strong></td>
+      <td>${hospit}</td>
+      <td style="color:var(--muted);font-size:12px;">${p.date_consult}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterPatients(q) {
+  const filtered = allPatients.filter(p =>
+    (p.prenom+' '+p.nom+' '+p.maladie+' '+p.region).toLowerCase().includes(q.toLowerCase())
+  );
+  renderPatients(filtered);
+}
+
+// Patients table HTML injection after main content loads
+const origRenderDashboard = renderDashboard;
+renderDashboard = function(d) {
+  origRenderDashboard(d);
+  // Inject patients section after charts
+  const main = document.getElementById('mainContent');
+  const section = document.createElement('div');
+  section.innerHTML = `
+    <div class="chart-card" style="margin-top:1.25rem;">
+      <div class="chart-header">
+        <span class="chart-title">📋 Liste des patients enregistrés</span>
+        <span class="chart-badge" id="patientsCount">...</span>
+      </div>
+      <div style="margin-bottom:1rem;">
+        <input class="search-input" type="text" placeholder="🔍 Rechercher par nom, maladie, région..." oninput="filterPatients(this.value)"/>
+      </div>
+      <div class="patients-wrap">
+        <table class="patients-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Patient</th><th>Âge</th><th>Sexe</th>
+              <th>Région</th><th>Maladie</th><th>Gravité</th>
+              <th>Statut</th><th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPatients">
+            <tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--muted);">Chargement...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  main.appendChild(section);
+  loadPatients();
+};
 
 // Chargement initial + auto-refresh toutes les 30s
 loadData();

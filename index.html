@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SantéCam — Collecte Épidémiologique</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:   #1a7a4a;
+      --green2:  #25a466;
+      --green3:  #e6f7ee;
+      --red:     #c0392b;
+      --yellow:  #f39c12;
+      --dark:    #0d1f14;
+      --text:    #1c2e20;
+      --muted:   #5a7060;
+      --border:  #c5dbc9;
+      --bg:      #f4fbf6;
+      --white:   #ffffff;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--dark);
+      color: #fff;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.02em;
+    }
+    .logo span { color: var(--green2); }
+    .header-badge {
+      font-size: 11px;
+      background: var(--green);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .nav-link {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-size: 14px;
+      margin-left: 2rem;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: #fff; }
+    .nav-link.active { color: var(--green2); font-weight: 500; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--dark) 0%, #1a3a24 100%);
+      color: #fff;
+      padding: 3rem 2rem 2.5rem;
+      text-align: center;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(37,164,102,0.2);
+      color: var(--green2);
+      border: 1px solid rgba(37,164,102,0.4);
+      font-size: 12px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+    .hero p {
+      color: rgba(255,255,255,0.65);
+      font-size: 15px;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-bar-wrap {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .progress-steps {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex: 1;
+    }
+    .step-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s;
+    }
+    .step-dot.active { background: var(--green); color: #fff; }
+    .step-dot.done { background: var(--green2); color: #fff; }
+    .step-line { flex: 1; height: 2px; background: var(--border); border-radius: 2px; }
+    .step-line.done { background: var(--green2); }
+    .progress-label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+    /* ── MAIN LAYOUT ── */
+    .main {
+      max-width: 780px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    /* ── FORM CARD ── */
+    .form-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    }
+    .section-header {
+      background: var(--green3);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-icon {
+      width: 32px; height: 32px;
+      background: var(--green);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-size: 15px;
+    }
+    .section-title { font-weight: 500; font-size: 15px; color: var(--text); }
+    .section-sub { font-size: 12px; color: var(--muted); }
+
+    .form-body { padding: 1.5rem; }
+
+    /* ── FIELDSETS ── */
+    .fieldset { margin-bottom: 2rem; }
+    .fieldset-legend {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--green);
+      margin-bottom: 1rem;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--green3);
+      display: block;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+    @media (max-width: 560px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ── FIELDS ── */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .field label .req { color: var(--red); margin-left: 2px; }
+    .field input,
+    .field select,
+    .field textarea {
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(26,122,74,0.1);
+    }
+    .field input.error,
+    .field select.error { border-color: var(--red); }
+    .field .hint { font-size: 11px; color: var(--muted); }
+    .field .err-msg { font-size: 11px; color: var(--red); display: none; }
+    .field input.error ~ .err-msg,
+    .field select.error ~ .err-msg { display: block; }
+
+    /* ── RADIO PILLS ── */
+    .radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .radio-pill input { display: none; }
+    .radio-pill label {
+      display: block;
+      padding: 7px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 30px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .radio-pill input:checked + label {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* ── SEVERITY SLIDER ── */
+    .severity-wrap { margin-top: 4px; }
+    .severity-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .severity-value {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+    }
+
+    /* ── CHECKBOX GRID ── */
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+    }
+    .check-item { display: flex; align-items: center; gap: 8px; }
+    .check-item input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-item label { font-size: 13px; cursor: pointer; color: var(--text); }
+
+    /* ── DIVIDER ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+    /* ── SUBMIT AREA ── */
+    .submit-area {
+      background: var(--green3);
+      border-top: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .submit-note { font-size: 12px; color: var(--muted); max-width: 380px; line-height: 1.5; }
+    .btn-submit {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-submit:hover { background: var(--green2); }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit svg { width: 18px; height: 18px; }
+
+    /* ── SUCCESS TOAST ── */
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--dark);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      z-index: 999;
+      align-items: center;
+      gap: 10px;
+      max-width: 340px;
+      animation: slideUp 0.3s ease;
+    }
+    .toast.show { display: flex; }
+    .toast-icon { font-size: 20px; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── STATS PREVIEW BAR ── */
+    .stats-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .stat-mini {
+      flex: 1;
+      min-width: 120px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      text-align: center;
+    }
+    .stat-mini .val {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--green);
+    }
+    .stat-mini .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Santé<span>Cam</span></div>
+  <nav>
+    <a href="index.html" class="nav-link active">Formulaire</a>
+    <a href="/dashboard" class="nav-link">Tableau de bord</a>
+  </nav>
+  <span class="header-badge">Cameroun</span>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">INF232 — TP Collecte de données</div>
+  <h1>Collecte Épidémiologique<br>en Temps Réel</h1>
+  <p>Renseignez les informations du cas observé. Les données alimentent automatiquement le tableau de bord analytique.</p>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap">
+  <div class="progress-steps">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot" id="dot2">2</div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-dot" id="dot3">3</div>
+    <div class="step-line" id="line3"></div>
+    <div class="step-dot" id="dot4">4</div>
+  </div>
+  <span class="progress-label" id="progress-label">Étape 1 sur 4</span>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- Mini stats -->
+  <div class="stats-bar">
+    <div class="stat-mini"><div class="val" id="cnt-total">0</div><div class="lbl">Cas enregistrés</div></div>
+    <div class="stat-mini"><div class="val" id="cnt-today">0</div><div class="lbl">Aujourd'hui</div></div>
+    <div class="stat-mini"><div class="val" id="cnt-regions">0</div><div class="lbl">Régions couvertes</div></div>
+    <div class="stat-mini"><div class="val" id="cnt-maladie">—</div><div class="lbl">Maladie la + fréquente</div></div>
+  </div>
+
+  <form id="mainForm" novalidate>
+    <div class="form-card">
+
+      <!-- SECTION 1 : PATIENT -->
+      <div class="section-header">
+        <div class="section-icon">👤</div>
+        <div>
+          <div class="section-title">Informations du patient</div>
+          <div class="section-sub">Identité et données démographiques</div>
+        </div>
+      </div>
+      <div class="form-body">
+        <div class="fieldset">
+          <span class="fieldset-legend">Identité</span>
+          <div class="grid-2">
+            <div class="field">
+              <label>Prénom <span class="req">*</span></label>
+              <input type="text" id="prenom" placeholder="Ex : Jean-Paul" required/>
+              <span class="err-msg">Ce champ est requis</span>
+            </div>
+            <div class="field">
+              <label>Nom <span class="req">*</span></label>
+              <input type="text" id="nom" placeholder="Ex : Mbarga" required/>
+              <span class="err-msg">Ce champ est requis</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fieldset">
+          <span class="fieldset-legend">Données démographiques</span>
+          <div class="grid-3">
+            <div class="field">
+              <label>Âge <span class="req">*</span></label>
+              <input type="number" id="age" min="0" max="120" placeholder="Ex : 35" required/>
+              <span class="hint">En années</span>
+              <span class="err-msg">Âge invalide (0–120)</span>
+            </div>
+            <div class="field">
+              <label>Sexe <span class="req">*</span></label>
+              <select id="sexe" required>
+                <option value="">— Choisir —</option>
+                <option>Masculin</option>
+                <option>Féminin</option>
+              </select>
+              <span class="err-msg">Veuillez sélectionner</span>
+            </div>
+            <div class="field">
+              <label>Profession</label>
+              <select id="profession">
+                <option value="">— Optionnel —</option>
+                <option>Étudiant</option>
+                <option>Agriculteur</option>
+                <option>Commerçant</option>
+                <option>Enseignant</option>
+                <option>Agent de santé</option>
+                <option>Fonctionnaire</option>
+                <option>Sans emploi</option>
+                <option>Autre</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider"/>
+
+        <!-- SECTION 2 : LOCALISATION -->
+        <div class="fieldset">
+          <span class="fieldset-legend">📍 Localisation</span>
+          <div class="grid-2">
+            <div class="field">
+              <label>Région <span class="req">*</span></label>
+              <select id="region" required>
+                <option value="">— Sélectionner —</option>
+                <option>Centre</option>
+                <option>Littoral</option>
+                <option>Ouest</option>
+                <option>Nord</option>
+                <option>Extrême-Nord</option>
+                <option>Adamaoua</option>
+                <option>Est</option>
+                <option>Sud</option>
+                <option>Nord-Ouest</option>
+                <option>Sud-Ouest</option>
+              </select>
+              <span class="err-msg">Région requise</span>
+            </div>
+            <div class="field">
+              <label>Ville / Arrondissement</label>
+              <input type="text" id="ville" placeholder="Ex : Yaoundé I"/>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider"/>
+
+        <!-- SECTION 3 : PATHOLOGIE -->
+        <div class="fieldset">
+          <span class="fieldset-legend">🩺 Informations cliniques</span>
+          <div class="grid-2">
+            <div class="field">
+              <label>Maladie / Pathologie <span class="req">*</span></label>
+              <select id="maladie" required>
+                <option value="">— Sélectionner —</option>
+                <option>Paludisme</option>
+                <option>Fièvre typhoïde</option>
+                <option>Choléra</option>
+                <option>Tuberculose</option>
+                <option>VIH/SIDA</option>
+                <option>COVID-19</option>
+                <option>Diabète</option>
+                <option>Hypertension</option>
+                <option>Diarrhée</option>
+                <option>Infection respiratoire</option>
+                <option>Autre</option>
+              </select>
+              <span class="err-msg">Veuillez sélectionner une maladie</span>
+            </div>
+            <div class="field">
+              <label>Date de consultation <span class="req">*</span></label>
+              <input type="date" id="dateConsult" required/>
+              <span class="err-msg">Date requise</span>
+            </div>
+          </div>
+
+          <div style="margin-top:1rem;">
+            <div class="field">
+              <label>Gravité perçue</label>
+              <div class="severity-wrap">
+                <div class="severity-value" id="severityVal">5</div>
+                <input type="range" id="gravite" min="1" max="10" value="5"
+                  oninput="document.getElementById('severityVal').textContent=this.value;updateSeverityColor(this.value)"/>
+                <div class="severity-labels"><span>Légère (1)</span><span>Modérée (5)</span><span>Critique (10)</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:1.25rem;">
+            <div class="field">
+              <label style="margin-bottom:8px;">Symptômes observés</label>
+              <div class="checkbox-grid">
+                <div class="check-item"><input type="checkbox" id="s1" value="Fièvre"><label for="s1">Fièvre</label></div>
+                <div class="check-item"><input type="checkbox" id="s2" value="Toux"><label for="s2">Toux</label></div>
+                <div class="check-item"><input type="checkbox" id="s3" value="Maux de tête"><label for="s3">Maux de tête</label></div>
+                <div class="check-item"><input type="checkbox" id="s4" value="Vomissements"><label for="s4">Vomissements</label></div>
+                <div class="check-item"><input type="checkbox" id="s5" value="Diarrhée"><label for="s5">Diarrhée</label></div>
+                <div class="check-item"><input type="checkbox" id="s6" value="Fatigue"><label for="s6">Fatigue intense</label></div>
+                <div class="check-item"><input type="checkbox" id="s7" value="Douleurs musculaires"><label for="s7">Douleurs musculaires</label></div>
+                <div class="check-item"><input type="checkbox" id="s8" value="Difficultés respiratoires"><label for="s8">Difficultés respiratoires</label></div>
+                <div class="check-item"><input type="checkbox" id="s9" value="Perte de conscience"><label for="s9">Perte de conscience</label></div>
+                <div class="check-item"><input type="checkbox" id="s10" value="Éruption cutanée"><label for="s10">Éruption cutanée</label></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider"/>
+
+        <!-- SECTION 4 : TRAITEMENT -->
+        <div class="fieldset">
+          <span class="fieldset-legend">💊 Traitement & Hospitalisation</span>
+          <div class="grid-2">
+            <div class="field">
+              <label>Statut de traitement</label>
+              <div class="radio-group" style="margin-top:4px;">
+                <div class="radio-pill"><input type="radio" name="traitement" id="t1" value="En cours"><label for="t1">En cours</label></div>
+                <div class="radio-pill"><input type="radio" name="traitement" id="t2" value="Terminé"><label for="t2">Terminé</label></div>
+                <div class="radio-pill"><input type="radio" name="traitement" id="t3" value="Non traité"><label for="t3">Non traité</label></div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Hospitalisation requise</label>
+              <div class="radio-group" style="margin-top:4px;">
+                <div class="radio-pill"><input type="radio" name="hospit" id="h1" value="Oui"><label for="h1">Oui</label></div>
+                <div class="radio-pill"><input type="radio" name="hospit" id="h2" value="Non"><label for="h2">Non</label></div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:1rem;">
+            <div class="field">
+              <label>Observations complémentaires</label>
+              <textarea id="observations" rows="3" placeholder="Informations supplémentaires sur le cas..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBMIT -->
+      <div class="submit-area">
+        <p class="submit-note">
+          ⚠️ Les données saisies sont confidentielles et utilisées uniquement à des fins épidémiologiques. Vérifiez les informations avant envoi.
+        </p>
+        <button type="submit" class="btn-submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/>
+          </svg>
+          Enregistrer le cas
+        </button>
+      </div>
+
+    </div>
+  </form>
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✅</span>
+  <div>
+    <strong>Cas enregistré avec succès !</strong><br>
+    <span style="font-size:12px;opacity:0.8;">Les données ont été ajoutées à la base.</span>
+  </div>
+</div>
+
+<script>
+  // ── Date par défaut = aujourd'hui
+  document.getElementById('dateConsult').valueAsDate = new Date();
+
+  // ── Couleur dynamique du slider de gravité
+  function updateSeverityColor(v) {
+    const el = document.getElementById('severityVal');
+    if (v <= 3) el.style.color = '#27ae60';
+    else if (v <= 6) el.style.color = '#f39c12';
+    else el.style.color = '#c0392b';
+  }
+
+  // ── Validation champ par champ
+  function validateField(id, condition) {
+    const el = document.getElementById(id);
+    if (!el) return true;
+    const ok = condition(el.value);
+    el.classList.toggle('error', !ok);
+    return ok;
+  }
+
+  // ── Soumission du formulaire
+  document.getElementById('mainForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const v1 = validateField('prenom', v => v.trim().length > 0);
+    const v2 = validateField('nom',    v => v.trim().length > 0);
+    const v3 = validateField('age',    v => v !== '' && +v >= 0 && +v <= 120);
+    const v4 = validateField('sexe',   v => v !== '');
+    const v5 = validateField('region', v => v !== '');
+    const v6 = validateField('maladie',v => v !== '');
+    const v7 = validateField('dateConsult', v => v !== '');
+
+    if (!(v1 && v2 && v3 && v4 && v5 && v6 && v7)) {
+      document.querySelector('.form-card').scrollIntoView({behavior:'smooth'});
+      return;
+    }
+
+    // Collecter les symptômes cochés
+    const symptomes = [];
+    for (let i = 1; i <= 10; i++) {
+      const cb = document.getElementById('s' + i);
+      if (cb && cb.checked) symptomes.push(cb.value);
+    }
+
+    // Construire l'objet de données
+    const cas = {
+      prenom:       document.getElementById('prenom').value.trim(),
+      nom:          document.getElementById('nom').value.trim(),
+      age:          +document.getElementById('age').value,
+      sexe:         document.getElementById('sexe').value,
+      profession:   document.getElementById('profession').value,
+      region:       document.getElementById('region').value,
+      ville:        document.getElementById('ville').value.trim(),
+      maladie:      document.getElementById('maladie').value,
+      dateConsult:  document.getElementById('dateConsult').value,
+      gravite:      +document.getElementById('gravite').value,
+      symptomes:    symptomes,
+      traitement:   document.querySelector('input[name="traitement"]:checked')?.value || '',
+      hospitalisation: document.querySelector('input[name="hospit"]:checked')?.value || '',
+      observations: document.getElementById('observations').value.trim(),
+      timestamp:    new Date().toISOString()
+    };
+
+    // Sauvegarder dans localStorage (temporaire — Firebase à l'étape 2)
+    const existing = JSON.parse(localStorage.getItem('santecam_data') || '[]');
+    existing.push(cas);
+    localStorage.setItem('santecam_data', JSON.stringify(existing));
+
+    // Mettre à jour les stats mini
+    updateStats();
+
+    // Afficher le toast
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+
+    // Réinitialiser le formulaire
+    document.getElementById('mainForm').reset();
+    document.getElementById('dateConsult').valueAsDate = new Date();
+    document.getElementById('severityVal').textContent = '5';
+    document.getElementById('severityVal').style.color = '#f39c12';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+
+  // ── Mise à jour des compteurs mini
+  function updateStats() {
+    const data = JSON.parse(localStorage.getItem('santecam_data') || '[]');
+    document.getElementById('cnt-total').textContent = data.length;
+
+    const today = new Date().toISOString().slice(0,10);
+    const todayCount = data.filter(d => d.dateConsult === today).length;
+    document.getElementById('cnt-today').textContent = todayCount;
+
+    const regions = new Set(data.map(d => d.region).filter(Boolean));
+    document.getElementById('cnt-regions').textContent = regions.size;
+
+    if (data.length > 0) {
+      const freq = {};
+      data.forEach(d => { if(d.maladie) freq[d.maladie] = (freq[d.maladie]||0)+1; });
+      const top = Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
+      document.getElementById('cnt-maladie').textContent = top ? top[0].split(' ')[0] : '—';
+    }
+  }
+
+  // ── Barre de progression interactive
+  const fields1 = ['prenom','nom','age','sexe'];
+  const fields2 = ['region'];
+  const fields3 = ['maladie','dateConsult'];
+
+  function updateProgress() {
+    const d1 = fields1.every(f => document.getElementById(f)?.value);
+    const d2 = fields2.every(f => document.getElementById(f)?.value);
+    const d3 = fields3.every(f => document.getElementById(f)?.value);
+    const step = d1 && d2 && d3 ? 4 : d1 && d2 ? 3 : d1 ? 2 : 1;
+
+    for (let i=1; i<=4; i++) {
+      const dot = document.getElementById('dot'+i);
+      dot.className = 'step-dot' + (i < step ? ' done' : i === step ? ' active' : '');
+    }
+    for (let i=1; i<=3; i++) {
+      const line = document.getElementById('line'+i);
+      line.className = 'step-line' + (i < step ? ' done' : '');
+    }
+    document.getElementById('progress-label').textContent = `Étape ${step} sur 4`;
+  }
+
+  document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('change', updateProgress);
+    el.addEventListener('input', updateProgress);
+  });
+
+  updateStats();
+</script>
+</body>
+</html>

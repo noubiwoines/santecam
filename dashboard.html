@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SantéCam — Tableau de Bord</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green:  #1a7a4a;
+      --green2: #25a466;
+      --green3: #e6f7ee;
+      --dark:   #0d1f14;
+      --text:   #1c2e20;
+      --muted:  #5a7060;
+      --border: #c5dbc9;
+      --bg:     #f4fbf6;
+      --white:  #ffffff;
+      --red:    #c0392b;
+      --amber:  #f39c12;
+      --blue:   #2980b9;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* HEADER */
+    header {
+      background: var(--dark); color: #fff;
+      padding: 0 2rem; display: flex;
+      align-items: center; justify-content: space-between;
+      height: 64px; position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+    .logo span { color: var(--green2); }
+    nav a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; margin-left: 2rem; transition: color 0.2s; }
+    nav a:hover { color: #fff; }
+    nav a.active { color: var(--green2); font-weight: 500; }
+    .header-badge { font-size: 11px; background: var(--green); color: #fff; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* HERO */
+    .hero { background: linear-gradient(135deg, var(--dark) 0%, #1a3a24 100%); color: #fff; padding: 2rem 2rem 1.5rem; }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem, 3vw, 2rem); }
+    .hero p { color: rgba(255,255,255,0.6); font-size: 13px; margin-top: 4px; }
+    .refresh-btn {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 8px 18px; border-radius: 8px; font-size: 13px;
+      cursor: pointer; transition: background 0.2s; display: flex; align-items: center; gap: 6px;
+    }
+    .refresh-btn:hover { background: rgba(255,255,255,0.2); }
+    .last-update { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 8px; }
+
+    /* MAIN */
+    .main { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+
+    /* KPI CARDS */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .kpi-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.25rem 1.5rem;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: box-shadow 0.2s;
+    }
+    .kpi-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .kpi-icon { font-size: 22px; }
+    .kpi-val { font-size: 2rem; font-weight: 600; color: var(--green); line-height: 1; }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .kpi-card.danger .kpi-val { color: var(--red); }
+    .kpi-card.amber  .kpi-val { color: var(--amber); }
+    .kpi-card.blue   .kpi-val { color: var(--blue); }
+
+    /* SECTION TITLE */
+    .section-title {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--green);
+      margin-bottom: 1rem; padding-bottom: 6px;
+      border-bottom: 2px solid var(--green3);
+    }
+
+    /* CHART GRID */
+    .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+    .chart-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+    @media (max-width: 768px) { .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; } }
+
+    .chart-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.25rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .chart-card.full { grid-column: 1 / -1; }
+    .chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .chart-title { font-size: 14px; font-weight: 500; color: var(--text); }
+    .chart-badge { font-size: 11px; background: var(--green3); color: var(--green); padding: 3px 10px; border-radius: 20px; }
+    .chart-wrap { position: relative; height: 220px; }
+    .chart-wrap.tall { height: 280px; }
+
+    /* STATS TABLE */
+    .stats-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .stats-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 8px 12px; border-bottom: 2px solid var(--border); font-weight: 500; }
+    .stats-table td { padding: 10px 12px; border-bottom: 1px solid var(--green3); color: var(--text); }
+    .stats-table tr:last-child td { border-bottom: none; }
+    .stats-table tr:hover td { background: var(--green3); }
+    .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--green3); color: var(--green); font-size: 11px; font-weight: 600; }
+    .rank-badge.top { background: var(--green); color: #fff; }
+    .progress-mini { height: 6px; background: var(--green3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
+    .progress-mini-fill { height: 100%; background: var(--green2); border-radius: 3px; transition: width 0.8s ease; }
+
+    /* DESCRIPTIVE STATS */
+    .desc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
+    .desc-item { background: var(--green3); border-radius: 10px; padding: 12px; text-align: center; }
+    .desc-val { font-size: 1.4rem; font-weight: 600; color: var(--green); }
+    .desc-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* EMPTY STATE */
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+    .empty-state .big { font-size: 3rem; margin-bottom: 0.5rem; }
+    .empty-state p { font-size: 14px; }
+    .empty-state a { color: var(--green); text-decoration: none; font-weight: 500; }
+
+    /* LOADER */
+    .loader { display: flex; align-items: center; justify-content: center; padding: 2rem; gap: 8px; color: var(--muted); font-size: 14px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin 0.7s linear infinite; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Santé<span>Cam</span></div>
+  <nav>
+    <a href="/">Formulaire</a>
+    <a href="/dashboard" class="active">Tableau de bord</a>
+  </nav>
+  <span class="header-badge">Analyse</span>
+</header>
+
+<div class="hero">
+  <div class="hero-top">
+    <div>
+      <h1>Tableau de Bord Épidémiologique</h1>
+      <p>Analyse descriptive en temps réel — Cameroun</p>
+    </div>
+    <button class="refresh-btn" onclick="loadData()">
+      <span>↻</span> Actualiser
+    </button>
+  </div>
+  <div class="last-update" id="lastUpdate">Chargement...</div>
+</div>
+
+<main class="main" id="mainContent">
+  <div class="loader"><div class="spinner"></div> Chargement des données...</div>
+</main>
+
+<script>
+const COLORS = ['#1a7a4a','#25a466','#2980b9','#f39c12','#c0392b','#8e44ad','#16a085','#d35400','#27ae60','#2c3e50'];
+let charts = {};
+
+async function loadData() {
+  try {
+    const res  = await fetch('/api/stats');
+    const data = await res.json();
+
+    document.getElementById('lastUpdate').textContent =
+      'Dernière mise à jour : ' + new Date().toLocaleTimeString('fr-FR');
+
+    if (!data.success || data.total === 0) {
+      renderEmpty();
+      return;
+    }
+
+    renderDashboard(data);
+  } catch(e) {
+    document.getElementById('mainContent').innerHTML =
+      '<div class="empty-state"><div class="big">⚠️</div><p>Impossible de contacter le serveur Flask.<br>Vérifie que <strong>app.py</strong> est bien lancé.</p></div>';
+  }
+}
+
+function renderEmpty() {
+  document.getElementById('mainContent').innerHTML = `
+    <div class="empty-state">
+      <div class="big">📋</div>
+      <p>Aucune donnée disponible pour l'instant.<br>
+      <a href="/">Enregistre le premier cas →</a></p>
+    </div>`;
+}
+
+function destroyCharts() {
+  Object.values(charts).forEach(c => c.destroy());
+  charts = {};
+}
+
+function renderDashboard(d) {
+  destroyCharts();
+
+  const totalRegions = d.regions ? d.regions.length : 0;
+  const topMaladie   = d.maladies && d.maladies[0] ? d.maladies[0].maladie : '—';
+  const masculin     = d.repartition_sexe['Masculin'] || 0;
+  const feminin      = d.repartition_sexe['Féminin']  || 0;
+
+  document.getElementById('mainContent').innerHTML = `
+
+    <!-- KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon">🏥</div>
+        <div class="kpi-val" id="k-total">${d.total}</div>
+        <div class="kpi-label">Cas enregistrés</div>
+        <div class="kpi-sub">${d.cas_aujourd_hui} aujourd'hui</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-val">${d.stats_age.moyenne}</div>
+        <div class="kpi-label">Âge moyen</div>
+        <div class="kpi-sub">Médiane : ${d.stats_age.mediane} ans</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-icon">⚠️</div>
+        <div class="kpi-val">${d.stats_gravite.moyenne}</div>
+        <div class="kpi-label">Gravité moyenne</div>
+        <div class="kpi-sub">Sur 10 — max : ${d.stats_gravite.max}</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-icon">🏨</div>
+        <div class="kpi-val">${d.taux_hospit}%</div>
+        <div class="kpi-label">Taux hospitalisation</div>
+        <div class="kpi-sub">${d.hospitalises} patients hospitalisés</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🗺️</div>
+        <div class="kpi-val">${totalRegions}</div>
+        <div class="kpi-label">Régions couvertes</div>
+        <div class="kpi-sub">sur 10 régions</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🦠</div>
+        <div class="kpi-val" style="font-size:1.1rem;padding-top:4px;">${topMaladie.split(' ')[0]}</div>
+        <div class="kpi-label">Maladie dominante</div>
+        <div class="kpi-sub">${d.maladies[0]?.nombre || 0} cas recensés</div>
+      </div>
+    </div>
+
+    <!-- STATS DESCRIPTIVES ÂGE -->
+    <div class="chart-card" style="margin-bottom:1.25rem;">
+      <div class="section-title">📐 Statistiques descriptives — Âge des patients</div>
+      <div class="desc-grid">
+        <div class="desc-item"><div class="desc-val">${d.stats_age.moyenne}</div><div class="desc-lbl">Moyenne</div></div>
+        <div class="desc-item"><div class="desc-val">${d.stats_age.mediane}</div><div class="desc-lbl">Médiane</div></div>
+        <div class="desc-item"><div class="desc-val">${d.stats_age.ecart_type}</div><div class="desc-lbl">Écart-type</div></div>
+        <div class="desc-item"><div class="desc-val">${d.stats_age.min}</div><div class="desc-lbl">Minimum</div></div>
+        <div class="desc-item"><div class="desc-val">${d.stats_age.max}</div><div class="desc-lbl">Maximum</div></div>
+        <div class="desc-item"><div class="desc-val">${d.total}</div><div class="desc-lbl">Effectif (n)</div></div>
+      </div>
+    </div>
+
+    <!-- LIGNE 1 : Tendance + Sexe -->
+    <div class="chart-grid-2">
+      <div class="chart-card full">
+        <div class="chart-header">
+          <span class="chart-title">📈 Évolution temporelle des cas</span>
+          <span class="chart-badge">Tendance</span>
+        </div>
+        <div class="chart-wrap tall"><canvas id="chartTendance"></canvas></div>
+      </div>
+    </div>
+
+    <!-- LIGNE 2 : Maladies + Sexe + Âge -->
+    <div class="chart-grid-3">
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">🦠 Maladies fréquentes</span>
+          <span class="chart-badge">Top 10</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartMaladies"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">👥 Répartition par sexe</span>
+          <span class="chart-badge">Camembert</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartSexe"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">🎂 Tranches d'âge</span>
+          <span class="chart-badge">Distribution</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartAge"></canvas></div>
+      </div>
+    </div>
+
+    <!-- LIGNE 3 : Régions + Gravité -->
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">🗺️ Cas par région</span>
+          <span class="chart-badge">Cameroun</span>
+        </div>
+        <div class="chart-wrap tall"><canvas id="chartRegions"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">🏆 Classement des maladies</span>
+          <span class="chart-badge">Détail</span>
+        </div>
+        <div style="overflow-y:auto; max-height:280px;">
+          <table class="stats-table" id="tableMaladies"></table>
+        </div>
+      </div>
+    </div>
+
+  `;
+
+  // ── CHART 1 : Tendance temporelle
+  charts.tendance = new Chart(document.getElementById('chartTendance'), {
+    type: 'line',
+    data: {
+      labels: d.tendance.map(t => t.mois),
+      datasets: [{
+        label: 'Cas enregistrés',
+        data: d.tendance.map(t => t.nombre),
+        borderColor: '#1a7a4a',
+        backgroundColor: 'rgba(26,122,74,0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#1a7a4a',
+        pointRadius: 5,
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+        x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // ── CHART 2 : Maladies (barres horizontales)
+  const malLabels = d.maladies.map(m => m.maladie);
+  const malData   = d.maladies.map(m => m.nombre);
+  charts.maladies = new Chart(document.getElementById('chartMaladies'), {
+    type: 'bar',
+    data: {
+      labels: malLabels,
+      datasets: [{ data: malData, backgroundColor: COLORS.slice(0, malLabels.length), borderRadius: 6, borderSkipped: false }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+        y: { ticks: { font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // ── CHART 3 : Sexe (donut)
+  charts.sexe = new Chart(document.getElementById('chartSexe'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Masculin', 'Féminin'],
+      datasets: [{ data: [masculin, feminin], backgroundColor: ['#2980b9','#e91e8c'], borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 16 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label} : ${ctx.raw} cas (${Math.round(ctx.raw/d.total*100)}%)` } }
+      },
+      cutout: '65%'
+    }
+  });
+
+  // ── CHART 4 : Tranches d'âge
+  charts.age = new Chart(document.getElementById('chartAge'), {
+    type: 'bar',
+    data: {
+      labels: d.tranches_age.map(t => t.tranche),
+      datasets: [{ data: d.tranches_age.map(t => t.nombre), backgroundColor: '#25a466', borderRadius: 6, borderSkipped: false }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+        x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // ── CHART 5 : Régions (barres verticales)
+  charts.regions = new Chart(document.getElementById('chartRegions'), {
+    type: 'bar',
+    data: {
+      labels: d.regions.map(r => r.region),
+      datasets: [{ data: d.regions.map(r => r.nombre), backgroundColor: '#1a7a4a', borderRadius: 6, borderSkipped: false }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+        x: { ticks: { font: { size: 10 }, maxRotation: 30 }, grid: { display: false } }
+      }
+    }
+  });
+
+  // ── TABLE : Classement maladies
+  const maxNb = d.maladies[0]?.nombre || 1;
+  const rows  = d.maladies.map((m, i) => `
+    <tr>
+      <td><span class="rank-badge ${i===0?'top':''}">${i+1}</span></td>
+      <td>${m.maladie}</td>
+      <td><strong>${m.nombre}</strong>
+        <div class="progress-mini"><div class="progress-mini-fill" style="width:${Math.round(m.nombre/maxNb*100)}%"></div></div>
+      </td>
+      <td style="color:var(--muted)">${Math.round(m.nombre/d.total*100)}%</td>
+    </tr>`).join('');
+  document.getElementById('tableMaladies').innerHTML = `
+    <thead><tr><th>#</th><th>Maladie</th><th>Cas</th><th>%</th></tr></thead>
+    <tbody>${rows}</tbody>`;
+}
+
+// Chargement initial + auto-refresh toutes les 30s
+loadData();
+setInterval(loadData, 30000);
+</script>
+</body>
+</html>

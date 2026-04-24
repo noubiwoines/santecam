@@ -248,3 +248,13 @@ if __name__ == '__main__':
     print("✅ Base de données initialisée")
     print("🚀 SantéCam démarré sur http://localhost:5000")
     app.run(debug=True, port=5000)
+if __name__ == '__main__':
+    init_db()
+# Initialisation automatique au démarrage
+init_db()
+
+if __name__ == '__main__':
+    init_db()
+    print("✅ Base de données initialisée")
+    print("🚀 SantéCam démarré sur http://localhost:5000")
+    app.run(debug=True, port=5000)

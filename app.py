@@ -1,10 +1,14 @@
-from flask import Flask, request, jsonify, render_template, send_from_directory
+import os
+from datetime import datetime
+import statistics
+import psycopg2
+from psycopg2.extras import RealDictCursorfrom flask import Flask, request, jsonify, render_template, send_from_directory
 from flask_cors import CORS
 import sqlite3
 import os
 from datetime import datetime
 import statistics
-
+DATABASE_URL = os.environ.get('DATABASE_URL', '')
 app = Flask(__name__, static_folder='static', template_folder='templates')
 CORS(app)
 
